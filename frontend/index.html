@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang ="vi">
+    <head>
+        <meta charset="UTF-8">
+        <title>Test</title>
+        <link rel="stylesheet" href="style.css">
+    </head>
+    <body>
+        <h1>Test</h1>
+        <input id="id" placeholder="ID (sửa/xóa)">
+        <input id="name" placeholder="Tên sản phẩm">
+        <input id="price" placeholder="Giá">
+
+        <div class="btn">
+            <button onclick="add()">Thêm</button>
+            <button onclick="edit()">Sửa</button>
+            <button onclick="del()">Xóa</button>
+            <button onclick="load()">Xem</button>
+        </div>
+
+        <pre id="result"></pre>
+        <div id="list"></div>
+
+        <script>
+            const api = 'http://localhost:3000/products';
+
+            function add(){
+                fetch(api,{
+                    method:'POST',
+                    headers:{'Content-Type':'application/json'},
+                    body: JSON.stringify({
+                        name: document.getElementById('name').value,
+                        price: document.getElementById('price').value
+                    })
+                })
+                .then(res => res.text())
+                .then(t => result.innerText = t);
+            }
+            function edit(){
+                fetch(api + '/' + id.value,{
+                    method:'PUT',
+                    headers:{'Content-Type':'application/json'},
+                    body: JSON.stringify({
+                        name: document.getElementById('name').value,
+                        price: document.getElementById('price').value
+                    })
+                }).then(res => res.text())
+                  .then(t => result.innerText = t);
+            }
+            function del(){
+                fetch(api +'/'+ id.value,{method:'DELETE'})
+                .then(res => res.text())
+                .then(t => result.innerText = t);
+            }
+
+            function load(){
+                fetch(api)
+                .then(res => res.json())
+                .then(data => {
+                    let html = '';
+                        data.forEach(p => {
+                        html += `
+                    <div>
+                        ID: ${p.id} - Tên: ${p.name} - Giá: ${p.price}
+                        </div>
+                            `;
+                        });
+                        list.innerHTML = html;
+                    });
+                }
+        </script>
+    </body>
+</html>
